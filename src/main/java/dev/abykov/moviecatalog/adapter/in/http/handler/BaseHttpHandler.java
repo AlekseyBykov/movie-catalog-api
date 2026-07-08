@@ -1,0 +1,32 @@
+package dev.abykov.moviecatalog.adapter.in.http.handler;
+
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpHandler;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+
+public abstract class BaseHttpHandler implements HttpHandler {
+
+    private static final String JSON_CONTENT_TYPE =
+            "application/json; charset=UTF-8";
+
+    protected void sendJson(
+            HttpExchange exchange,
+            int status,
+            String json
+    ) throws IOException {
+        byte[] body = json.getBytes(StandardCharsets.UTF_8);
+
+        exchange.getResponseHeaders().set(
+                "Content-Type",
+                JSON_CONTENT_TYPE
+        );
+        exchange.sendResponseHeaders(status, body.length);
+
+        try (OutputStream output = exchange.getResponseBody()) {
+            output.write(body);
+        }
+    }
+}
