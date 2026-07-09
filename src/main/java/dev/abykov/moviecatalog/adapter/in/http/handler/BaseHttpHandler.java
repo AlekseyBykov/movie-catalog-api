@@ -12,6 +12,13 @@ public abstract class BaseHttpHandler implements HttpHandler {
     private static final String JSON_CONTENT_TYPE =
             "application/json; charset=UTF-8";
 
+    protected String readBody(HttpExchange exchange) throws IOException {
+        return new String(
+                exchange.getRequestBody().readAllBytes(),
+                StandardCharsets.UTF_8
+        );
+    }
+
     protected void sendJson(
             HttpExchange exchange,
             int status,
@@ -28,5 +35,13 @@ public abstract class BaseHttpHandler implements HttpHandler {
         try (OutputStream output = exchange.getResponseBody()) {
             output.write(body);
         }
+    }
+
+    protected void sendNoContent(HttpExchange exchange) throws IOException {
+        exchange.getResponseHeaders().set(
+                "Content-Type",
+                JSON_CONTENT_TYPE
+        );
+        exchange.sendResponseHeaders(204, -1);
     }
 }
