@@ -1,4 +1,4 @@
-package dev.abykov.moviecatalog.domain.movie;
+package dev.abykov.moviecatalog.movie.domain;
 
 public record Movie(
         int id,

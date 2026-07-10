@@ -1,4 +1,4 @@
-package dev.abykov.moviecatalog.adapter.in.http.request;
+package dev.abykov.moviecatalog.movie.adapter.in.http;
 
 public record CreateMovieRequest(
         String title,

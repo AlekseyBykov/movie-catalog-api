@@ -1,13 +1,12 @@
-package dev.abykov.moviecatalog.adapter.in.http.handler;
+package dev.abykov.moviecatalog.movie.adapter.in.http;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 import com.sun.net.httpserver.HttpExchange;
-import dev.abykov.moviecatalog.adapter.in.http.request.CreateMovieRequest;
-import dev.abykov.moviecatalog.adapter.in.http.response.ErrorResponse;
-import dev.abykov.moviecatalog.application.movie.MovieService;
-import dev.abykov.moviecatalog.application.movie.MovieValidationException;
-import dev.abykov.moviecatalog.domain.movie.Movie;
+import dev.abykov.moviecatalog.infrastructure.http.BaseHttpHandler;
+import dev.abykov.moviecatalog.movie.application.MovieService;
+import dev.abykov.moviecatalog.movie.domain.MovieValidationException;
+import dev.abykov.moviecatalog.movie.domain.Movie;
 
 import java.io.IOException;
 import java.util.Optional;
