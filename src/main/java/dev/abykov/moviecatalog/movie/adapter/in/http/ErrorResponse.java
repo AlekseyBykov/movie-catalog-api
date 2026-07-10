@@ -1,4 +1,4 @@
-package dev.abykov.moviecatalog.adapter.in.http.response;
+package dev.abykov.moviecatalog.movie.adapter.in.http;
 
 import java.util.List;
 

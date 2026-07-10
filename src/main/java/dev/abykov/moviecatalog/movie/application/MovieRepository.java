@@ -1,4 +1,6 @@
-package dev.abykov.moviecatalog.domain.movie;
+package dev.abykov.moviecatalog.movie.application;
+
+import dev.abykov.moviecatalog.movie.domain.Movie;
 
 import java.util.List;
 import java.util.Optional;
