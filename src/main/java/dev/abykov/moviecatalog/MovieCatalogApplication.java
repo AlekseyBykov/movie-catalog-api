@@ -1,13 +1,13 @@
 package dev.abykov.moviecatalog;
 
-import dev.abykov.moviecatalog.adapter.in.http.HttpServerAdapter;
-import dev.abykov.moviecatalog.adapter.in.http.handler.HealthHandler;
-import dev.abykov.moviecatalog.adapter.in.http.handler.MovieHandler;
-import dev.abykov.moviecatalog.adapter.out.persistence.InMemoryMovieRepository;
-import dev.abykov.moviecatalog.application.movie.MovieService;
-import dev.abykov.moviecatalog.application.movie.MovieValidator;
+import dev.abykov.moviecatalog.infrastructure.http.HttpServerAdapter;
+import dev.abykov.moviecatalog.infrastructure.http.HealthHandler;
+import dev.abykov.moviecatalog.movie.adapter.in.http.MovieHandler;
+import dev.abykov.moviecatalog.movie.adapter.out.persistence.InMemoryMovieRepository;
+import dev.abykov.moviecatalog.movie.application.MovieService;
+import dev.abykov.moviecatalog.movie.domain.MovieValidator;
 import dev.abykov.moviecatalog.config.ApplicationConfig;
-import dev.abykov.moviecatalog.domain.movie.MovieRepository;
+import dev.abykov.moviecatalog.movie.application.MovieRepository;
 
 public class MovieCatalogApplication {
 

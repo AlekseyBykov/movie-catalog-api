@@ -1,7 +1,8 @@
-package dev.abykov.moviecatalog.application.movie;
+package dev.abykov.moviecatalog.movie.application;
 
-import dev.abykov.moviecatalog.domain.movie.Movie;
-import dev.abykov.moviecatalog.domain.movie.MovieRepository;
+import dev.abykov.moviecatalog.movie.domain.Movie;
+import dev.abykov.moviecatalog.movie.domain.MovieValidationException;
+import dev.abykov.moviecatalog.movie.domain.MovieValidator;
 
 import java.util.List;
 import java.util.Optional;

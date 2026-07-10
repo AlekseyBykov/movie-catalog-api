@@ -1,4 +1,4 @@
-package dev.abykov.moviecatalog.adapter.in.http.handler;
+package dev.abykov.moviecatalog.infrastructure.http;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;

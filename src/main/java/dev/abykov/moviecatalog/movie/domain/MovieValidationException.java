@@ -1,4 +1,4 @@
-package dev.abykov.moviecatalog.application.movie;
+package dev.abykov.moviecatalog.movie.domain;
 
 import java.util.List;
 
