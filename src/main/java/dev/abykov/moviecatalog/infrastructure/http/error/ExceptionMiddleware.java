@@ -8,14 +8,14 @@ import dev.abykov.moviecatalog.movie.domain.MovieValidationException;
 
 import java.io.IOException;
 
-public class HttpErrorHandler
+public class ExceptionMiddleware
         extends BaseHttpHandler
         implements HttpHandler {
 
     private final HttpHandler delegate;
     private final Gson gson;
 
-    public HttpErrorHandler(HttpHandler delegate) {
+    public ExceptionMiddleware(HttpHandler delegate) {
         this.delegate = delegate;
         this.gson = new Gson();
     }
