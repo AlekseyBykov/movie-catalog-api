@@ -4,11 +4,13 @@ import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 import com.sun.net.httpserver.HttpExchange;
 import dev.abykov.moviecatalog.infrastructure.http.BaseHttpHandler;
+import dev.abykov.moviecatalog.infrastructure.http.error.ErrorResponse;
+import dev.abykov.moviecatalog.infrastructure.http.error.NotFoundException;
 import dev.abykov.moviecatalog.movie.application.MovieService;
-import dev.abykov.moviecatalog.movie.domain.MovieValidationException;
 import dev.abykov.moviecatalog.movie.domain.Movie;
 
 import java.io.IOException;
+import java.util.Map;
 import java.util.Optional;
 
 public class MovieHandler extends BaseHttpHandler {
@@ -23,76 +25,35 @@ public class MovieHandler extends BaseHttpHandler {
         this.gson = new Gson();
     }
 
-    @Override
-    public void handle(HttpExchange exchange) throws IOException {
-        try {
-            String method = exchange.getRequestMethod();
-
-            if (method.equalsIgnoreCase("GET")) {
-                handleGet(exchange);
-                return;
-            }
-
-            if (method.equalsIgnoreCase("POST")) {
-                handlePost(exchange);
-                return;
-            }
-
-            if (method.equalsIgnoreCase("DELETE")) {
-                handleDelete(exchange);
-                return;
-            }
-
-            sendJson(
-                    exchange,
-                    405,
-                    gson.toJson(new ErrorResponse(
-                            "Method not allowed"
-                    ))
-            );
-        } catch (MovieValidationException e) {
-            handleValidationError(exchange, e);
-        } catch (NumberFormatException e) {
-            sendJson(
-                    exchange,
-                    400,
-                    gson.toJson(new ErrorResponse(
-                            "Invalid numeric parameter"
-                    ))
-            );
-        }
-    }
-
-    private void handleGet(HttpExchange exchange) throws IOException {
-        String path = exchange.getRequestURI().getPath();
+    public void getAll(HttpExchange exchange) throws IOException {
         String query = exchange.getRequestURI().getQuery();
 
-        if (path.equals("/movies") && query != null) {
-            handleGetByReleaseYear(exchange, query);
+        if (query != null) {
+            getByReleaseYear(exchange, query);
             return;
         }
 
-        if (path.equals("/movies")) {
-            sendJson(
-                    exchange,
-                    200,
-                    gson.toJson(movieService.findAll())
-            );
-            return;
-        }
-
-        handleGetById(exchange);
+        sendObject(exchange, 200, movieService.findAll());
     }
 
-    private void handlePost(HttpExchange exchange) throws IOException {
+    public void getById(
+            HttpExchange exchange,
+            Map<String, String> pathParameters
+    ) throws IOException {
+        int id = Integer.parseInt(pathParameters.get("id"));
+
+        Optional<Movie> movie = movieService.findById(id);
+
+        if (movie.isEmpty()) {
+            throw new NotFoundException("Movie not found");
+        }
+
+        sendObject(exchange, 200, movie.get());
+    }
+
+    public void create(HttpExchange exchange) throws IOException {
         if (!hasJsonContentType(exchange)) {
-            sendJson(
-                    exchange,
-                    415,
-                    gson.toJson(new ErrorResponse(
-                            "Unsupported media type"
-                    ))
-            );
+            sendObject(exchange, 415, new ErrorResponse("Unsupported media type"));
             return;
         }
 
@@ -109,63 +70,34 @@ public class MovieHandler extends BaseHttpHandler {
                     request.releaseYear()
             );
 
-            sendJson(exchange, 201, gson.toJson(movie));
+            sendObject(exchange, 200, movie);
         } catch (JsonParseException e) {
-            sendJson(
-                    exchange,
-                    400,
-                    gson.toJson(new ErrorResponse(
-                            "Invalid JSON"
-                    ))
-            );
+            sendObject(exchange, 400, new ErrorResponse("Invalid JSON"));
         }
     }
 
-    private void handleDelete(HttpExchange exchange) throws IOException {
-        int id = extractMovieId(exchange);
+    public void delete(
+            HttpExchange exchange,
+            Map<String, String> pathParameters
+    ) throws IOException {
+        int id = Integer.parseInt(pathParameters.get("id"));
         boolean deleted = movieService.deleteById(id);
 
         if (!deleted) {
-            sendJson(
-                    exchange,
-                    404,
-                    gson.toJson(new ErrorResponse("Movie not found"))
+            throw new NotFoundException(
+                    "Movie not found"
             );
-            return;
         }
 
         sendNoContent(exchange);
     }
 
-    private void handleGetById(HttpExchange exchange) throws IOException {
-        int id = extractMovieId(exchange);
-
-        Optional<Movie> movie = movieService.findById(id);
-
-        if (movie.isEmpty()) {
-            sendJson(
-                    exchange,
-                    404,
-                    gson.toJson(new ErrorResponse("Movie not found"))
-            );
-            return;
-        }
-
-        sendJson(exchange, 200, gson.toJson(movie.get()));
-    }
-
-    private void handleGetByReleaseYear(
+    private void getByReleaseYear(
             HttpExchange exchange,
             String query
     ) throws IOException {
         if (!query.startsWith("year=")) {
-            sendJson(
-                    exchange,
-                    400,
-                    gson.toJson(new ErrorResponse(
-                            "Invalid query parameter: year"
-                    ))
-            );
+            sendObject(exchange, 200, new ErrorResponse("Invalid query parameter: year"));
             return;
         }
 
@@ -173,32 +105,7 @@ public class MovieHandler extends BaseHttpHandler {
                 query.substring("year=".length())
         );
 
-        sendJson(
-                exchange,
-                200,
-                gson.toJson(
-                        movieService.findByReleaseYear(releaseYear)
-                )
-        );
-    }
-
-    private int extractMovieId(HttpExchange exchange) {
-        String path = exchange.getRequestURI().getPath();
-        String idPart = path.substring("/movies/".length());
-
-        return Integer.parseInt(idPart);
-    }
-
-    private void handleValidationError(
-            HttpExchange exchange,
-            MovieValidationException exception
-    ) throws IOException {
-        ErrorResponse response = new ErrorResponse(
-                exception.getMessage(),
-                exception.getDetails()
-        );
-
-        sendJson(exchange, 422, gson.toJson(response));
+        sendObject(exchange, 200, movieService.findByReleaseYear(releaseYear));
     }
 
     private boolean hasJsonContentType(HttpExchange exchange) {

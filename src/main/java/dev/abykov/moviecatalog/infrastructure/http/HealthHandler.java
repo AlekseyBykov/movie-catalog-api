@@ -10,7 +10,6 @@ public class HealthHandler extends BaseHttpHandler {
             {"status":"UP"}
             """;
 
-    @Override
     public void handle(HttpExchange exchange) throws IOException {
         sendJson(exchange, 200, RESPONSE);
     }
