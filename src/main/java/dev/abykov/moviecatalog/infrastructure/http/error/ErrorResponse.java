@@ -1,4 +1,4 @@
-package dev.abykov.moviecatalog.movie.adapter.in.http;
+package dev.abykov.moviecatalog.infrastructure.http.error;
 
 import java.util.List;
 
